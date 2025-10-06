@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 60" width="260" height="60">
+  <style>
+    .text { font-family: Arial, sans-serif; font-weight: bold; }
+    .part1 { fill: #9c2a70; }
+    .part2 { fill: #6a2c70; }
+  </style>
+  <!-- AT in the first color, Kind in the second color -->
+  <text x="10" y="45" class="text part1" font-size="40">AT</text>
+  <text x="70" y="45" class="text part2" font-size="40">Kind</text>
+</svg>

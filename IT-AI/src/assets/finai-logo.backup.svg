@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" width="200" height="60">
+  <style>
+    .text { font-family: Arial, sans-serif; font-weight: bold; }
+    .fin { fill: #9c2a70; }
+    .ai { fill: #6a2c70; }
+  </style>
+  <text x="10" y="45" class="text fin" font-size="40">Fin</text>
+  <text x="80" y="45" class="text ai" font-size="40">Ai</text>
+</svg>

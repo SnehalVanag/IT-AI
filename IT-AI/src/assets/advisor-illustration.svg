@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Background -->
+  <rect x="0" y="0" width="400" height="300" fill="#f8f8f8" rx="20" ry="20" />
+  
+  <!-- First person (advisor) -->
+  <circle cx="150" cy="100" r="40" fill="#e0e0e0" /> <!-- Head -->
+  <rect x="130" y="140" width="40" height="100" fill="#a0d2eb" rx="5" ry="5" /> <!-- Body -->
+  <rect x="110" y="140" width="20" height="80" fill="#a0d2eb" rx="5" ry="5" /> <!-- Left arm -->
+  <rect x="170" y="140" width="20" height="80" fill="#a0d2eb" rx="5" ry="5" /> <!-- Right arm -->
+  
+  <!-- Second person (client) -->
+  <circle cx="250" cy="100" r="35" fill="#e0e0e0" /> <!-- Head -->
+  <rect x="230" y="140" width="40" height="90" fill="#ffc8dd" rx="5" ry="5" /> <!-- Body -->
+  <rect x="210" y="140" width="20" height="70" fill="#ffc8dd" rx="5" ry="5" /> <!-- Left arm -->
+  <rect x="270" y="140" width="20" height="70" fill="#ffc8dd" rx="5" ry="5" /> <!-- Right arm -->
+  
+  <!-- Table -->
+  <rect x="120" y="220" width="160" height="10" fill="#6a2c70" rx="2" ry="2" />
+  <rect x="130" y="230" width="10" height="50" fill="#6a2c70" />
+  <rect x="260" y="230" width="10" height="50" fill="#6a2c70" />
+  
+  <!-- Speech bubbles -->
+  <path d="M180,70 Q200,50 220,70 L220,90 Q200,110 180,90 Z" fill="white" stroke="#9c2a70" stroke-width="2" />
+  <circle cx="190" cy="80" r="3" fill="#9c2a70" />
+  <circle cx="200" cy="80" r="3" fill="#9c2a70" />
+  <circle cx="210" cy="80" r="3" fill="#9c2a70" />
+</svg>
