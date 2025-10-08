@@ -1,18 +1,89 @@
 import { useState, useRef, useEffect } from 'react'
 import './App.css'
 import finaiLogo from './assets/finai-logo.svg'
-import advisorIllustration from './assets/advisor-illustration.svg'
-import reactLogo from './assets/react.svg'
+import img1 from './assets/img1.png'
+import img2 from './assets/img2.png'
 import protocolIcon from './assets/protocol-icon.svg'
-import explainableIcon from './assets/explainable-icon.svg'
+import img3 from './assets/img3.png'
 import safetyIcon from './assets/safety-icon.svg'
 import securityIcon from './assets/security-icon.svg'
+import TeamSection from './TeamSection'
+
+// Movable, infinite looping tag carousel component
+function TagCarousel({ tags = [], speed = 0.6 }) {
+  const containerRef = useRef(null)
+  const rafRef = useRef(null)
+  const isHovering = useRef(false)
+  const isDragging = useRef(false)
+  const dragStartX = useRef(0)
+  const scrollStart = useRef(0)
+
+  // Start the auto-scroll loop
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const step = () => {
+      const half = container.scrollWidth / 2
+      if (!isHovering.current && !isDragging.current) {
+        container.scrollLeft += speed
+        if (container.scrollLeft >= half) container.scrollLeft -= half
+        if (container.scrollLeft <= 0) container.scrollLeft += half
+      }
+      rafRef.current = requestAnimationFrame(step)
+    }
+
+    rafRef.current = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(rafRef.current)
+  }, [tags, speed])
+
+  // Pointer/touch drag handling
+  const onPointerDown = (e) => {
+    isDragging.current = true
+    dragStartX.current = e.clientX
+    scrollStart.current = containerRef.current.scrollLeft
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+  }
+  const onPointerMove = (e) => {
+    if (!isDragging.current) return
+    const dx = e.clientX - dragStartX.current
+    containerRef.current.scrollLeft = scrollStart.current - dx
+  }
+  const onPointerUp = (e) => {
+    isDragging.current = false
+    try { e.currentTarget.releasePointerCapture?.(e.pointerId) } catch (err) {}
+  }
+
+  return (
+    <div
+      className="tag-carousel"
+      onMouseEnter={() => (isHovering.current = true)}
+      onMouseLeave={() => (isHovering.current = false)}
+      aria-hidden={false}
+    >
+      <div
+        className="tag-track"
+        ref={containerRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        {tags.concat(tags).map((label, i) => (
+          <button key={`${label}-${i}`} className="tag-item" type="button">
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 function App() {
   const slides = [
-    { id: 1, title: 'Fin Advisor', img: advisorIllustration },
-    { id: 2, title: 'Fin Literacy', img: reactLogo },
-    { id: 3, title: 'Explainable AI', img: explainableIcon }
+    { id: 1, title: 'Fin Advisor', img: img1 },
+    { id: 2, title: 'Fin Literacy', img: img2 },
+    { id: 3, title: 'Explainable AI', img: img3 }
   ]
 
   function Carousel({ slides, interval = 4500 }) {
@@ -78,7 +149,7 @@ function App() {
             <ul>
               <li><a href="#">Home</a></li>
               <li className="dropdown">
-                <a href="#">Financial Services</a>
+                <a href="#">ATKind Services</a>
               </li>
               <li><a href="#">About Us</a></li>
               <li><a href="#">Careers</a></li>
@@ -104,7 +175,7 @@ function App() {
               </div> */}
                 <div className="advisor-card">
                   {/* show only the carousel image, hide the text/content */}
-                  <div className="advisor-image advisor-image--only">
+                  <div >
                     <Carousel slides={slides} />
                   </div>
                 </div>
@@ -121,7 +192,7 @@ function App() {
                 <p>Protocol-Governed AI</p>
               </div>
               <div className="feature-item">
-                <img src={explainableIcon} alt="Explainable AI" />
+                <img src={protocolIcon} alt="Explainable AI" />
                 <p>Explainable AI</p>
               </div>
               <div className="feature-item">
@@ -134,36 +205,21 @@ function App() {
               </div>
             </div>
             
-            <h2 className="freedom-heading">Financial Freedom is real Freedom</h2>
+            <h2 className="freedom-heading">Master the Future of AI</h2>
             
             <div className="service-pills">
-              <button className="service-pill">
-                <span className="pill-icon">📊</span>
-                Fin Advisor
-              </button>
-              <button className="service-pill">
-                <span className="pill-icon">📚</span>
-                Fin Literacy
-              </button>
-              <button className="service-pill">
-                <span className="pill-icon">📈</span>
-                Fin Score
-              </button>
-              <button className="service-pill">
-                <span className="pill-icon">🤖</span>
-                Fin AI
-              </button>
-              <button className="service-pill">
-                <span className="pill-icon">📊</span>
-                Fin Advisor
-              </button>
-              <button className="service-pill">
-                <span className="pill-icon">📚</span>
-                Fin Literacy
-              </button>
+              {/* Replaced the static pills with a movable, infinite TagCarousel */}
+              <TagCarousel tags={[
+                'Large Language Models',
+                'Transformer Architecture',
+                'Fine-tuning & Optimization',
+                'Prompt Engineering',
+                'Vector Databases',
+                'Generative AI Applications'
+              ]} />
             </div>
             
-            <div className="service-pills second-row">
+            {/* <div className="service-pills second-row">
               <button className="service-pill">
                 <span className="pill-icon">🛡️</span>
                 Fraud Shield
@@ -184,124 +240,218 @@ function App() {
                 <span className="pill-icon">🏦</span>
                 Retirement
               </button>
-            </div>
+            </div> */}
             
             <h3 className="plan-heading">Plan | Grow | Learn | Protect.</h3>
           </div>
         </section>
 
-        <section class="features">
-  <div class="container">
-    <header class="features-header">
-      <h2>Your money. Your data. Full-stack protection.</h2>
-      <p class="lead">Built with security and compliance at the core.</p>
-    </header>
+  {/* Team section */}
+  <TeamSection />
 
-    <div class="feature-grid">
-      <article class="feature-card">
-        <div class="icon-pill">
-          <img src="src/assets/security-icon.svg" alt="lock" />
-        </div>
-        <h3>End-to-end encryption</h3>
-        <p>Your data is secured with bank-grade encryption</p>
-      </article>
+        <section className="features">
+          <div className="container">
+            <header className="features-header">
+              <h2>Decode the Architecture Behind Modern AI.</h2>
+              <p className="lead">Built with security and compliance at the core.</p>
+            </header>
 
-      <article class="feature-card">
-        <div class="icon-pill">
-          <img src="src/assets/protocol-icon.svg" alt="compliance" />
-        </div>
-        <h3>RBI, SEBI, IRDAI, PFRDA compliance-ready</h3>
-        <p>Built to meet all regulatory requirements</p>
-      </article>
+            <div className="feature-grid" role="list">
+                 <article style={{ background: "linear-gradient(90deg, #7f2bb6, #b23b6f)" }} className="feature-card" role="listitem" tabIndex={0} aria-labelledby="feat-2">
+                <div style={{display:'flex',gap:12,alignItems:'center'}}>
+                  <div className="icon-pill" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke="#0B1220" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </div>
+                  <h3 id="feat-2">Large Language Models</h3>
+                </div>
+                <p>Master cutting-edge LLMs including GPT, BERT, and T5 architectures</p>
+                <a className="learn-link" href="#" aria-label="Learn more about Transformer Architecture">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l6 7-6 7" stroke="#0B1220" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
+              </article>
+               <article className="feature-card" role="listitem" tabIndex={0} aria-labelledby="feat-2">
+                <div style={{display:'flex',gap:12,alignItems:'center'}}>
+                  <div className="icon-pill" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke="#0B1220" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </div>
+                  <h3 id="feat-2">Transformer Architecture</h3>
+                </div>
+                <p>Deep dive into attention mechanisms and transformer implementations</p>
+                <a className="learn-link" href="#" aria-label="Learn more about Transformer Architecture">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l6 7-6 7" stroke="#0B1220" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
+              </article>
 
-      <article class="feature-card">
-        <div class="icon-pill">
-          <img src="src/assets/explainable-icon.svg" alt="integrations" />
-        </div>
-        <h3>Licensed partner integrations</h3>
-        <p>We integrate licensed providers via secure APIs &amp; SDKs.</p>
-      </article>
+              <article className="feature-card" role="listitem" tabIndex={0} aria-labelledby="feat-2">
+                <div style={{display:'flex',gap:12,alignItems:'center'}}>
+                  <div className="icon-pill" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke="#0B1220" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </div>
+                  <h3 id="feat-2">Transformer Architecture</h3>
+                </div>
+                <p>Deep dive into attention mechanisms and transformer implementations</p>
+                <a className="learn-link" href="#" aria-label="Learn more about Transformer Architecture">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l6 7-6 7" stroke="#0B1220" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
+              </article>
 
-      <article class="feature-card">
-        <div class="icon-pill">
-          <img src="src/assets/safety-icon.svg" alt="AI" />
-        </div>
-        <h3>Explainable AI + guardrails</h3>
-        <p>Every AI decision can be explained and is safely bounded</p>
-      </article>
-    </div>
-  </div>
-</section>
+              <article className="feature-card" role="listitem" tabIndex={0} aria-labelledby="feat-3">
+                <div style={{display:'flex',gap:12,alignItems:'center'}}>
+                  <div className="icon-pill" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M16 18l6-6-6-6M8 6L2 12l6 6" stroke="#0B1220" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </div>
+                  <h3 id="feat-3">Fine-tuning &amp; Optimization</h3>
+                </div>
+                <p>Learn model optimization, quantization, and deployment strategies</p>
+                <a className="learn-link" href="#" aria-label="Learn more about Fine-tuning & Optimization">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l6 7-6 7" stroke="#0B1220" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
+              </article>
 
+              <article style={{ background: "linear-gradient(90deg, #7f2bb6, #b23b6f)" }} className="feature-card" role="listitem" tabIndex={0} aria-labelledby="feat-4">
+                <div style={{display:'flex',gap:12,alignItems:'center'}}>
+                  <div className="icon-pill" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="#0B1220" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </div>
+                  <h3 id="feat-4">Prompt Engineering</h3>
+                </div>
+                <p>Develop expertise in crafting effective prompts for various use cases</p>
+                <a className="learn-link" href="#" aria-label="Learn more about Prompt Engineering">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l6 7-6 7" stroke="#0B1220" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
+              </article>
+
+              <article style={{ background: "linear-gradient(90deg, #7f2bb6, #b23b6f)" }} className="feature-card" role="listitem" tabIndex={0} aria-labelledby="feat-5">
+                <div style={{display:'flex',gap:12,alignItems:'center'}}>
+                  <div className="icon-pill" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="7" rx="8" ry="3" stroke="#0B1220" strokeWidth="1.4"/><path d="M4 7v6c0 1.7 3.6 3 8 3s8-1.3 8-3V7" stroke="#0B1220" strokeWidth="1.4" strokeLinecap="round"/></svg>
+                  </div>
+                  <h3 id="feat-5">Vector Databases</h3>
+                </div>
+                <p>Work with embeddings, semantic search, and RAG implementations</p>
+                <a className="learn-link" href="#" aria-label="Learn more about Vector Databases">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l6 7-6 7" stroke="#0B1220" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
+              </article>
+
+              {/* <article className="feature-card" role="listitem" tabIndex={0} aria-labelledby="feat-6">
+                <div style={{display:'flex',gap:12,alignItems:'center'}}>
+                  <div className="icon-pill" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l1.5 3L17 8l-3 1.5L12 13l-1.5-3L7 8l3-1.5L12 3zM5 20l.7-1.6L8 17l-1.3-.4L6 15l-.7 1.6L4 18l1 2z" stroke="#0B1220" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </div>
+                  <h3 id="feat-6">Generative AI Applications</h3>
+                </div>
+                <p>Build real-world applications with LLMs and generative models</p>
+                <a className="learn-link" href="#" aria-label="Learn more about Generative AI Applications">Learn more <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l6 7-6 7" stroke="#0B1220" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></a>
+              </article> */}
+            </div>
+          </div>
 
 {/* <!-- Featured logos --> */}
-<section class="featured-logos">
-  <div class="container">
-    <h2 class="section-title centered">We Featured In</h2>
+        </section>
 
-    <div class="logos-row">
+
+                {/* Tools / Tech cards section */}
+                
+
+
+        {/* <!-- Featured logos --> */}
+        <section class="featured-logos">
+  <div class="container">
+    <h2 class="section-title centered">Technologies You'll Master</h2>
+
+    {/* <div class="logos-row">
       <figure class="logo-pill"><img src="src/assets/press-placeholder.png" alt="press" /></figure>
       <figure class="logo-pill"><img src="src/assets/dailybeat.png" alt="Daily Beat" /></figure>
       <figure class="logo-pill"><img src="src/assets/cxo.png" alt="CXO" /></figure>
       <figure class="logo-pill"><img src="src/assets/fox.png" alt="Fox Interviewer" /></figure>
       <figure class="logo-pill"><img src="src/assets/midday.png" alt="mid-day" /></figure>
       <figure class="logo-pill"><img src="src/assets/theeconom.png" alt="The Economist" /></figure>
-    </div>
+    </div> */}
+      <section className="tools-section">
+                  <div className="container">
+                    <header className="tools-header">
+                      {/* <h2 class="section-title centered">Tools & Frameworks</h2> */}
+                      <p className="lead">Learn the industry-standard tools and frameworks used by leading AI companies. Build real-world skills with hands-on practice.</p>
+                    </header>
+
+                    <div className="tools-grid">
+                      {[
+                        { title: 'Python', desc: 'Primary programming language for AI/ML development', pop: 95, badge: 'Core' },
+                        { title: 'TensorFlow', desc: 'Production-ready deep learning framework', pop: 90, badge: 'Advanced' },
+                        { title: 'PyTorch', desc: 'Research-focused deep learning library', pop: 92, badge: 'Advanced' },
+                        { title: 'Hugging Face', desc: 'Transformers and NLP model hub', pop: 88, badge: 'Specialized' },
+                        { title: 'Scikit-learn', desc: 'Classical machine learning algorithms', pop: 85, badge: 'Core' },
+                        { title: 'Pandas', desc: 'Data manipulation and analysis', pop: 93, badge: 'Core' },
+                        { title: 'NumPy', desc: 'Numerical computing foundation', pop: 94, badge: 'Core' },
+                        { title: 'LangChain', desc: 'LLM application development framework', pop: 82, badge: 'Specialized' }
+                      ].map((t) => (
+                        <article key={t.title} className="tool-card">
+                          <div className="tool-top">
+                            <div className="tool-icon" aria-hidden="true">
+                              {/* placeholder square icon */}
+                              <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#0B1220" strokeWidth="1"/></svg>
+                            </div>
+                            <div className={`tool-badge badge-${t.badge.toLowerCase()}`}>{t.badge}</div>
+                          </div>
+                          <h4>{t.title}</h4>
+                          <p className="tool-desc">{t.desc}</p>
+                          <div className="popularity">
+                            <div className="pop-label">Popularity</div>
+                            <div className="pop-row">
+                              <div className="pop-bar"><div className="pop-fill" style={{width: `${t.pop}%`}}></div></div>
+                              <div className="pop-value">{t.pop}%</div>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                </section>
   </div>
 </section>
 
 {/* <!-- Problems / Why money is complicated --> */}
 <section class="problems">
   <div class="container">
-    <h2 class="section-title centered highlight">Why does money feel complicated<br/>for Youth's?</h2>
+    <h2 class="section-title centered highlight">Your Roadmap to AI Mastery
+</h2>
 
-    <div class="problems-grid">
-      <article class="problem-card">
-        <div class="left">
+    <div class="problems-grid" >
+      <article class="problem-card" style={{ background: "linear-gradient(90deg, #7f2bb6, #b23b6f)" }}>
+        <div class="left" >
           <div class="icon-pill"><img src="src/assets/advisor-illustration.svg" alt="" /></div>
         </div>
         <div class="right">
-          <h4>Too many apps, zero clarity</h4>
+          <h4>Foundations</h4>
         </div>
       </article>
 
-      <article class="problem-card">
+      <article class="problem-card" style={{ background: "linear-gradient(90deg, #7f2bb6, #b23b6f)" }}>
         <div class="left">
           <div class="icon-pill"><img src="src/assets/finai-logo.svg" alt="" /></div>
         </div>
         <div class="right">
-          <h4>&lt;6% invest in SIPs</h4>
+          <h4>Machine Learning</h4>
         </div>
       </article>
 
-      <article class="problem-card">
+      <article class="problem-card" style={{ background: "linear-gradient(90deg, #7f2bb6, #b23b6f)" }}>
         <div class="left">
           <div class="icon-pill"><img src="src/assets/security-icon.svg" alt="" /></div>
         </div>
         <div class="right">
-          <h4>&lt;4% have effective insurance</h4>
+          <h4>Deep Learning</h4>
         </div>
       </article>
 
-      <article class="problem-card">
+      <article class="problem-card" style={{ background: "linear-gradient(90deg, #7f2bb6, #b23b6f)" }}>
         <div class="left">
           <div class="icon-pill"><img src="src/assets/explainable-icon.svg" alt="" /></div>
         </div>
         <div class="right">
-          <h4>Fraud risks = high</h4>
+          <h4>LLMs & NLP</h4>
         </div>
       </article>
 
-      <article class="problem-card">
+      <article class="problem-card" style={{ background: "linear-gradient(90deg, #7f2bb6, #b23b6f)" }}>
         <div class="left">
           <div class="icon-pill"><img src="src/assets/protocol-icon.svg" alt="" /></div>
         </div>
         <div class="right">
-          <h4>&lt;10% have formal credit access</h4>
+          <h4>Mastery</h4>
         </div>
       </article>
 
-      <article class="problem-card">
+      <article class="problem-card" style={{ background: "linear-gradient(90deg, #7f2bb6, #b23b6f)" }}>
         <div class="left">
           <div class="icon-pill"><img src="src/assets/safety-icon.svg" alt="" /></div>
         </div>
@@ -312,6 +462,53 @@ function App() {
     </div>
   </div>
 </section>
+    <h2 class="section-title centered highlight">Your Roadmap to AI Mastery
+</h2>
+        {/* Services / Cards section (Credits, Investment, Insurance, etc) */}
+        <section className="services-section">
+          <div className="container">
+            <div className="services-grid">
+              {[{
+                title: 'AI Content Generator',
+                desc: 'GPT-powered content generation platform with fine-tuned models for marketing copy, blog posts, and social media content.',
+                cta: 'View Project'
+              },{
+                title: 'Medical Image Classifier',
+                desc: 'CNN-based diagnostic tool for detecting diseases from X-rays and MRI scans with 98% accuracy.',
+                cta: 'View Project'
+              },{
+                title: 'Smart Chatbot Assistant',
+                desc: 'Context-aware customer service bot using RAG and vector databases for instant, accurate responses.',
+                cta: 'View Project'
+              },{
+                title: 'Voice Clone Studio',
+                desc: 'Text-to-speech system with custom voice cloning capabilities using transformer architectures.',
+                cta: 'View Project '
+              },{
+                title: 'Real-time Object Detector',
+                desc: 'YOLO-based real-time detection system for security and surveillance applications.',
+                cta: 'View Project'
+              },{
+                title: 'Stock Predictor AI',
+                desc: 'LSTM-based stock market prediction with sentiment analysis from news and social media.',
+                cta: 'View Project'
+              }].map((s) => (
+                <article key={s.title} className="service-card">
+                  <div className="service-card-body">
+                    <div className="service-media" aria-hidden="true">
+                      {/* illustrative placeholder */}
+                      <svg width="84" height="64" viewBox="0 0 84 64" fill="none"><rect x="2" y="2" width="80" height="60" rx="8" fill="#fff" stroke="#eee"/></svg>
+                    </div>
+                    <h4>{s.title}</h4>
+                    <p className="service-desc">{s.desc}</p>
+                    <button className="service-cta">{s.cta} <span aria-hidden>›</span></button>
+                  </div>
+                  <div className="service-footer" aria-hidden="true"></div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
 
 <footer class="site-footer-dark">
   <div class="container footer-inner">
